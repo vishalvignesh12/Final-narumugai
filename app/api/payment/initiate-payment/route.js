@@ -90,7 +90,8 @@ async function calculateServerTotal(products, couponCode) {
         couponDiscountAmount = couponState.discountAmount;
     }
 
-    const totalAmount = subtotal - couponDiscountAmount;
+    // Round to paise: 1000 - 333.33 is 666.6700000000001 in JS, which PayU and the verify check disagree on.
+    const totalAmount = Number((subtotal - couponDiscountAmount).toFixed(2));
     if (totalAmount <= 0) throw new Error(CHECKOUT_ERRORS.nonPositiveTotal);
 
     return { subtotal, discount, couponDiscountAmount, totalAmount, pricedProducts };

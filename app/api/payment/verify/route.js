@@ -70,7 +70,6 @@ export async function POST(request) {
                 );
                 if (!claimedOrder) {
                     await session.abortTransaction();
-                    session = null;
                     const accessToken = await createOrderAccessToken(order.order_id);
                     return NextResponse.redirect(new URL(`/order-details/${order.order_id}?status=success&access_token=${encodeURIComponent(accessToken)}`, baseURL));
                 }

@@ -16,7 +16,6 @@ export async function POST(request) {
 
         const schema = zSchema.pick({
             product: true,
-            userId: true,
             rating: true,
             title: true,
             review: true
@@ -27,11 +26,11 @@ export async function POST(request) {
             return response(false, 400, 'Invalid or missing fields.', validate.error)
         }
 
-        const { product, userId, rating, title, review } = validate.data
+        const { product, rating, title, review } = validate.data
 
         const newReview = new ReviewModel({
             product: product,
-            user: userId,
+            user: auth.userId,
             rating: rating,
             title: title,
             review: review,

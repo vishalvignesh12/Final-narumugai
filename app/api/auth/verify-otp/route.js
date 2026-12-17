@@ -7,6 +7,8 @@ import { SignJWT } from 'jose'
 import { cookies } from 'next/headers'
 import { z } from 'zod'
 
+const MAX_OTP_ATTEMPTS = 5
+
 export async function POST(request) {
     try {
         await connectDB()
@@ -17,8 +19,17 @@ export async function POST(request) {
         if (!validation.success) return response(false, 400, 'Enter your email and the 6-digit code.')
 
         const { email, otp, purpose } = validation.data
-        const otpRecord = await OtpModel.findOne({ email, otp, purpose, expiresAt: { $gt: new Date() } })
+        const otpRecord = await OtpModel.findOne({ email, purpose, expiresAt: { $gt: new Date() } })
         if (!otpRecord) return response(false, 400, 'The code is invalid or expired. Request a new code.')
+        if (otpRecord.otp !== otp) {
+            // Cap guesses per code: without this a 6-digit code can be brute-forced inside its 10 minutes.
+            const tried = await OtpModel.findOneAndUpdate({ _id: otpRecord._id }, { $inc: { attempts: 1 } }, { new: true })
+            if (!tried || tried.attempts >= MAX_OTP_ATTEMPTS) {
+                await OtpModel.deleteOne({ _id: otpRecord._id })
+                return response(false, 429, 'Too many wrong codes. Request a new code.')
+            }
+            return response(false, 400, 'The code is invalid or expired. Request a new code.')
+        }
 
         const user = await UserModel.findOne({ email, deletedAt: null })
         if (!user) return response(false, 400, 'The code is invalid or expired. Request a new code.')

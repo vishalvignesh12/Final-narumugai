@@ -19,7 +19,7 @@ export async function POST(request) {
         // 2. Validate the incoming passwords
         const validationSchema = z.object({
             oldPassword: z.string().min(1, "Old password is required"),
-            newPassword: zSchema.password // Use your existing strong password schema
+            newPassword: zSchema.shape.password // Use your existing strong password schema
         });
 
         const payload = await request.json();
@@ -32,7 +32,7 @@ export async function POST(request) {
         const { oldPassword, newPassword } = validatedData.data;
 
         // 3. Get the user from the database (selecting the password)
-        const user = await UserModel.findById(auth.user._id).select("+password");
+        const user = await UserModel.findById(auth.userId).select("+password");
         if (!user) {
             return response(false, 404, 'User not found.');
         }
