@@ -20,7 +20,7 @@ export async function POST(request) {
         const validatedData = validationSchema.safeParse(payload)
 
         if (!validatedData.success) {
-            return response(false, 401, 'Invalid or missing input field.', validatedData.error)
+            return response(false, 400, validatedData.error.issues[0]?.message || 'Invalid or missing input field.', validatedData.error)
         }
 
         const { name, email, password } = validatedData.data

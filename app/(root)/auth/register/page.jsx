@@ -14,7 +14,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { useForm } from 'react-hook-form'
 import ButtonLoading from '@/components/Application/ButtonLoading'
-import { z } from 'zod'
 import { FaRegEyeSlash } from "react-icons/fa";
 import { FaRegEye } from "react-icons/fa6";
 import Link from 'next/link'
@@ -36,9 +35,8 @@ const RegisterPage = () => {
     const formSchema = zSchema.pick({
         name: true,
         email: true,
-        mobile: true
-    }).extend({
-        password: z.string().min(8, 'Password must be 8 character.')
+        mobile: true,
+        password: true // same rules as the register API, so invalid passwords are caught here
     })
 
     const form = useForm({
